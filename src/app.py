@@ -70,7 +70,7 @@ def create_app() -> FastAPI:
         secret_key=jwt_settings.secret_key,
         issuer=jwt_settings.issuer,
         audience=jwt_settings.audience,
-        public_paths=["/health", "/internal"],
+        public_paths=["/health", "/internal", "/api/v1/auth"],
         algorithm=jwt_settings.algorithm,
         private_key_path=jwt_settings.private_key_path,
         public_key_path=jwt_settings.public_key_path,
