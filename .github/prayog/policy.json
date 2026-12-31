@@ -6,7 +6,6 @@
   "repo": "healthy-foods-api",
   "repo_role": "service",
   "task_gate": "verified",
-  "task_verified_author": true,
   "wave_signoff": "none",
   "required_labels": {
     "task": [
