@@ -269,3 +269,29 @@ def test_tcs_058_held_meal_create(client: TestClient) -> None:
         headers={**_auth(actors["admin"]["token"]), "x-hold-seconds": "61"},
     )
     assert held.status_code == 504
+
+
+def test_admin_meal_keeps_menu_fields(client: TestClient) -> None:
+    actors = _actors(client, "menu")
+    created = client.post(
+        "/api/v1/admin/meals",
+        json={
+            "name": "quinoa salad",
+            "slot": _slot(),
+            "kcal": 420,
+            "price": 169,
+            "tag": "Vegan",
+            "image": "/food/quinoa-salad.jpg",
+        },
+        headers=_auth(actors["admin"]["token"]),
+    )
+    assert created.status_code == 200
+    body = created.json()
+    assert body["kcal"] == 420
+    assert body["price"] == 169
+    assert body["tag"] == "Vegan"
+    assert body["image"] == "/food/quinoa-salad.jpg"
+    listed = client.get("/api/v1/catalog", headers=_auth(actors["subscriber"]["token"]))
+    meal = next(item for item in listed.json()["meals"] if item["catalog_id"] == body["catalog_id"])
+    assert meal["kcal"] == 420
+    assert meal["price"] == 169
