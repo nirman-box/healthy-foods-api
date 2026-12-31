@@ -31,6 +31,9 @@ def test_tcs_002_pause_plan(client: TestClient) -> None:
     paused = client.post("/api/v1/plans/current/pause", headers=_auth(token))
     assert paused.status_code == 200
     assert paused.json()["status"] == "paused"
+    resumed = client.post("/api/v1/plans/current/resume", headers=_auth(token))
+    assert resumed.status_code == 200
+    assert resumed.json()["status"] == "active"
 
 
 def test_tcs_013_plan_read(client: TestClient) -> None:

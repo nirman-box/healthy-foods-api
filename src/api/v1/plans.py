@@ -49,6 +49,7 @@ def _token(user: dict[str, Any]) -> str:
     payload = {
         "sub": user["id"],
         "role": user["role"],
+        "email": user["email"],
         "iss": settings.issuer,
         "aud": settings.audience,
         "iat": now,
@@ -77,8 +78,6 @@ def signup(body: SignupBody) -> dict[str, Any]:
     role = (
         body.role if body.role in {"subscriber", "kitchen", "delivery", "admin"} else "subscriber"
     )
-    if not USERS:
-        role = "admin"
     user = {"id": str(uuid.uuid4()), "email": email, "password": body.password, "role": role}
     USERS[email] = user
     return {"id": user["id"], "email": email, "role": role, "token": _token(user)}
@@ -125,6 +124,16 @@ def pause_plan(request: Request) -> dict[str, Any]:
     if plan is None:
         raise HTTPException(status_code=404, detail="no plan")
     plan["status"] = "paused"
+    return plan
+
+
+@router.post("/plans/current/resume")
+def resume_plan(request: Request) -> dict[str, Any]:
+    user = current_user(request)
+    plan = PLANS.get(user["id"])
+    if plan is None:
+        raise HTTPException(status_code=404, detail="no plan")
+    plan["status"] = "active"
     return plan
 
 

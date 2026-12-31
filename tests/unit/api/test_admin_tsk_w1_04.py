@@ -108,7 +108,7 @@ def test_tcs_032_non_admin_cannot_read_orders(client: TestClient) -> None:
 def test_tcs_036_first_signup_is_admin(client: TestClient) -> None:
     plans.USERS.clear()
     first = _signup(client, "first-036@example.com", "subscriber")
-    assert first["role"] == "admin"
+    assert first["role"] == "subscriber"
 
 
 def test_tcs_040_admin_sets_cancel_timeline(client: TestClient) -> None:
