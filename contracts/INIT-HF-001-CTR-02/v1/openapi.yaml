@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: healthy-foods-api CTR-02
+  version: "1"
+paths:
+  /api/v1/meals:
+    post:
+      operationId: book
+      responses:
+        "200":
+          description: meal booked
+          content:
+            application/json:
+              example:
+                meal_id: meal-7
+                status: booked
+    get:
+      operationId: list
+      responses:
+        "200":
+          description: booked meals
+          content:
+            application/json:
+              example:
+                meals:
+                  - meal_id: meal-7
+                    status: booked
+  /api/v1/meals/{meal_id}/ready:
+    post:
+      operationId: ready
+      parameters:
+        - name: meal_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: meal ready
+          content:
+            application/json:
+              example:
+                meal_id: meal-7
+                status: ready
+        "409":
+          description: meal is not booked
+          content:
+            application/json:
+              example:
+                code: not_booked
+                message: There is no booked meal to mark.
+  /api/v1/meals/{meal_id}/deliver:
+    post:
+      operationId: deliver
+      parameters:
+        - name: meal_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: meal delivered
+          content:
+            application/json:
+              example:
+                meal_id: meal-7
+                status: delivered
+        "409":
+          description: meal is not ready
+          content:
+            application/json:
+              example:
+                code: not_ready
+                message: There is no ready meal to deliver.
+  /api/v1/meals/{meal_id}/cancel:
+    post:
+      operationId: cancel
+      parameters:
+        - name: meal_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: meal cancelled
+          content:
+            application/json:
+              example:
+                meal_id: meal-7
+                status: cancelled
+        "409":
+          description: cancel timeline passed
+          content:
+            application/json:
+              example:
+                code: cancel_closed
+                message: This meal can no longer be cancelled.
