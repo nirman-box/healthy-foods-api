@@ -116,6 +116,7 @@ None.
   ],
   "spec": "contracts/INIT-HF-001-CTR-02/v1/openapi.yaml",
   "breaking": false,
+  "review": {"cycle": 1, "status": "resolved", "entries": [{"q": "Q1", "from": "review contract-gaps confirm", "answer": "A — Confirm contract CTR-02 version 1 with no change."}], "comments": ["The gap sweep found nothing. The owner confirms the review."]},
   "handoff": {"stage": "write-contract", "outcome": "pass"}
 }
 ```
