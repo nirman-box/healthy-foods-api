@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: healthy-foods-api CTR-01
+  version: "1"
+paths:
+  /api/v1/plans/{plan_id}/pay:
+    post:
+      operationId: pay
+      parameters:
+        - name: plan_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: payment accepted
+          content:
+            application/json:
+              example:
+                plan_id: plan-100
+                status: accepted
+        "402":
+          description: payment failed
+          content:
+            application/json:
+              example:
+                code: payment_failed
+                message: Payment did not go through. The plan is unpaid.
+        "409":
+          description: plan already paid
+          content:
+            application/json:
+              example:
+                code: already_paid
+                message: This plan is already paid.
+        "503":
+          description: Razorpay unavailable
+          content:
+            application/json:
+              example:
+                code: gateway_unavailable
+                message: Payment did not go through. The plan is unpaid.
