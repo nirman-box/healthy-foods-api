@@ -295,3 +295,19 @@ def test_admin_meal_keeps_menu_fields(client: TestClient) -> None:
     meal = next(item for item in listed.json()["meals"] if item["catalog_id"] == body["catalog_id"])
     assert meal["kcal"] == 420
     assert meal["price"] == 169
+
+
+def test_issue_31_admin_rejects_duplicate_meal(client: TestClient) -> None:
+    actors = _actors(client, "031-admin")
+    slot = _slot()
+    payload = {"name": "quinoa salad", "slot": slot, "kcal": 420, "price": 169, "tag": "Vegan"}
+    first = client.post(
+        "/api/v1/admin/meals", json=payload, headers=_auth(actors["admin"]["token"])
+    )
+    assert first.status_code == 200
+    second = client.post(
+        "/api/v1/admin/meals", json=payload, headers=_auth(actors["admin"]["token"])
+    )
+    assert second.status_code == 409
+    listed = client.get("/api/v1/admin/meals", headers=_auth(actors["admin"]["token"]))
+    assert len(listed.json()["meals"]) == 1

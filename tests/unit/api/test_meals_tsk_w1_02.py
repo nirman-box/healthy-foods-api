@@ -354,3 +354,45 @@ def test_tcs_050_handover_without_delivered_mark(client: TestClient) -> None:
     assert handed.json()["status"] == "ready"
     listed = client.get("/api/v1/meals", headers=_auth(actors["subscriber"]["token"]))
     assert listed.json()["meals"][0]["missed"] is True
+
+
+def test_issue_31_duplicate_catalog_and_booking(client: TestClient) -> None:
+    actors = _actors(client, "031")
+    slot = _slot(48)
+    first = client.post(
+        "/api/v1/admin/meals",
+        json={"name": "quinoa salad", "slot": slot},
+        headers=_auth(actors["admin"]["token"]),
+    )
+    assert first.status_code == 200
+    again = client.post(
+        "/api/v1/admin/meals",
+        json={"name": "Quinoa Salad", "slot": slot},
+        headers=_auth(actors["admin"]["token"]),
+    )
+    assert again.status_code == 409
+    # A leftover duplicate row from an earlier create must not render twice.
+    plans.CATALOG["dup"] = {
+        "catalog_id": "dup",
+        "name": "quinoa salad",
+        "slot": slot,
+        "removed": False,
+    }
+    listed = client.get("/api/v1/catalog", headers=_auth(actors["subscriber"]["token"]))
+    names = [item["name"] for item in listed.json()["meals"]]
+    assert names.count("quinoa salad") == 1
+    booked = client.post(
+        "/api/v1/meals",
+        json={"catalog_id": first.json()["catalog_id"], "slot": slot},
+        headers=_auth(actors["subscriber"]["token"]),
+    )
+    assert booked.status_code == 200
+    repeat = client.post(
+        "/api/v1/meals",
+        json={"catalog_id": first.json()["catalog_id"], "slot": slot},
+        headers=_auth(actors["subscriber"]["token"]),
+    )
+    assert repeat.status_code == 200
+    assert repeat.json()["meal_id"] == booked.json()["meal_id"]
+    kitchen = client.get("/api/v1/meals", headers=_auth(actors["kitchen"]["token"]))
+    assert len(kitchen.json()["meals"]) == 1

@@ -89,11 +89,27 @@ def _public(meal: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _catalog_key(item: dict[str, Any]) -> tuple[str, str]:
+    return (str(item.get("name", "")).strip().lower(), str(item.get("slot", "")))
+
+
+def unique_catalog(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    seen: set[tuple[str, str]] = set()
+    unique: list[dict[str, Any]] = []
+    for item in rows:
+        key = _catalog_key(item)
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(item)
+    return unique
+
+
 @router.get("/catalog")
 def list_catalog(request: Request) -> dict[str, Any]:
     _user(request)
     rows = [item for item in plans.CATALOG.values() if not item.get("removed")]
-    return {"meals": rows}
+    return {"meals": unique_catalog(rows)}
 
 
 @router.post("/catalog")
@@ -101,6 +117,14 @@ def seed_catalog(body: CatalogBody, request: Request) -> dict[str, Any]:
     """Admin-created meals are owned by the admin task; booking needs a catalog row."""
     user = _user(request)
     _require(user, "admin")
+    wanted = (body.name.strip().lower(), body.slot)
+    for existing in plans.CATALOG.values():
+        if existing.get("removed"):
+            continue
+        if (str(existing.get("name", "")).strip().lower(), str(existing.get("slot", ""))) == wanted:
+            raise HTTPException(
+                status_code=409, detail="This meal is already on the menu for that slot."
+            )
     item = {"catalog_id": str(uuid.uuid4()), "name": body.name, "slot": body.slot, "removed": False}
     plans.CATALOG[item["catalog_id"]] = item
     return item
@@ -114,6 +138,19 @@ def book(body: BookBody, request: Request) -> dict[str, Any]:
     item = plans.CATALOG.get(body.catalog_id)
     if item is None or item.get("removed"):
         raise HTTPException(status_code=404, detail="meal not found")
+    for existing in plans.MEALS.values():
+        if (
+            existing["subscriber_id"] == user["id"]
+            and existing["name"] == item["name"]
+            and existing["slot"] == body.slot
+            and existing["status"] != "cancelled"
+        ):
+            return {
+                "meal_id": existing["meal_id"],
+                "status": existing["status"],
+                "name": existing["name"],
+                "slot": existing["slot"],
+            }
     meal_id = str(uuid.uuid4())
     meal = {
         "meal_id": meal_id,
