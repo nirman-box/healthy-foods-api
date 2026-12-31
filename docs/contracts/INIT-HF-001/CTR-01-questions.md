@@ -32,7 +32,7 @@ on-behalf-of: Cursor Agent
 - raiser: tech-lead
 - blocks: true
 - kind: contract-fit
-- answer: fits: the pay operation returns accepted or failed, and a failed pay leaves the plan unpaid
+- answer: A — fits: the pay operation returns accepted or failed, and a failed pay leaves the plan unpaid
 - answered-by: owner
 - round: 1
 - applies-to: 1
