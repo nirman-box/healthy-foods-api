@@ -1502,6 +1502,20 @@ Wave 1 builds the API records and routes. Task TSK-W1-01 covers plan requirement
   "handoff": {
     "stage": "write-spec",
     "outcome": "pass"
+  },
+  "review": {
+    "cycle": 1,
+    "status": "resolved",
+    "entries": [
+      {
+        "q": "Q1",
+        "from": "review spec-gaps confirm",
+        "answer": "A \u2014 Confirm the API spec with no change."
+      }
+    ],
+    "comments": [
+      "The gap sweep found nothing. The owner confirms the review."
+    ]
   }
 }
 ```
