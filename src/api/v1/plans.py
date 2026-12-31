@@ -39,6 +39,10 @@ class DietBody(BaseModel):
     diet: str = Field(min_length=1, max_length=200)
 
 
+class SkipBody(BaseModel):
+    week: str = Field(min_length=1, max_length=32)
+
+
 def _token(user: dict[str, Any]) -> str:
     settings = JWTSettings.get_instance()
     now = int(time.time())
@@ -70,7 +74,9 @@ def signup(body: SignupBody) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="email and password required")
     if email in USERS:
         raise HTTPException(status_code=409, detail="account exists")
-    role = body.role if body.role in {"subscriber", "kitchen", "delivery", "admin"} else "subscriber"
+    role = (
+        body.role if body.role in {"subscriber", "kitchen", "delivery", "admin"} else "subscriber"
+    )
     if not USERS:
         role = "admin"
     user = {"id": str(uuid.uuid4()), "email": email, "password": body.password, "role": role}
@@ -96,6 +102,7 @@ def start_plan(body: PlanBody, request: Request) -> dict[str, Any]:
         "name": body.name,
         "status": "active",
         "diet": None,
+        "skipped_week": None,
         "payment": "unpaid",
     }
     PLANS[user["id"]] = plan
@@ -128,4 +135,14 @@ def set_diet(body: DietBody, request: Request) -> dict[str, Any]:
     if plan is None:
         raise HTTPException(status_code=404, detail="no plan")
     plan["diet"] = body.diet
+    return plan
+
+
+@router.post("/plans/current/skip")
+def skip_week(body: SkipBody, request: Request) -> dict[str, Any]:
+    user = current_user(request)
+    plan = PLANS.get(user["id"])
+    if plan is None:
+        raise HTTPException(status_code=404, detail="no plan")
+    plan["skipped_week"] = body.week
     return plan

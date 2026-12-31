@@ -66,11 +66,19 @@ def test_tcs_034_signup_and_signin(client: TestClient) -> None:
     assert signed.json()["token"]
 
 
-def test_tcs_043_plan_visible(client: TestClient) -> None:
+def test_tcs_043_skip_week(client: TestClient) -> None:
     token = _signup(client, "tcs043@example.com")
     client.post("/api/v1/plans", json={"name": "weekly"}, headers=_auth(token))
+    skipped = client.post(
+        "/api/v1/plans/current/skip",
+        json={"week": "2026-W01"},
+        headers=_auth(token),
+    )
+    assert skipped.status_code == 200
+    assert skipped.json()["skipped_week"] == "2026-W01"
     read = client.get("/api/v1/plans/current", headers=_auth(token))
-    assert read.json()["status"] == "active"
+    assert read.status_code == 200
+    assert read.json()["skipped_week"] == "2026-W01"
 
 
 def test_tcs_044_diet_profile(client: TestClient) -> None:
