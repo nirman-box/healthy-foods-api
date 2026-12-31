@@ -130,13 +130,13 @@ def list_meals(request: Request) -> dict[str, Any]:
     if user["role"] == "subscriber":
         rows = [row for row in rows if row["subscriber_id"] == user["id"]]
     elif user["role"] == "kitchen":
-        rows = [row for row in rows if row["status"] == "booked"]
+        rows = [row for row in rows if row["status"] in {"booked", "ready"}]
     elif user["role"] == "delivery":
-        rows = [row for row in rows if row["delivery_visible"]]
+        rows = [row for row in rows if row["delivery_visible"] or row["status"] == "delivered"]
     message = None
-    if user["role"] == "kitchen" and not rows:
+    if user["role"] == "kitchen" and not any(row["status"] == "booked" for row in rows):
         message = MSG_07
-    if user["role"] == "delivery" and not rows:
+    if user["role"] == "delivery" and not any(row["delivery_visible"] for row in rows):
         message = MSG_08
     return {"meals": rows, "message": message}
 

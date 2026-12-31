@@ -102,24 +102,32 @@ def test_tcs_008_kitchen_marks_ready(client: TestClient) -> None:
     )
     assert marked.status_code == 200
     assert marked.json()["status"] == "ready"
+    listed = client.get("/api/v1/meals", headers=_auth(actors["kitchen"]["token"]))
+    assert listed.json()["meals"][0]["status"] == "ready"
 
 
 def test_tcs_009_delivery_marks_delivered(client: TestClient) -> None:
     actors = _actors(client, "009")
     booked = _book(client, actors)
-    client.post(f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"]))
+    client.post(
+        f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"])
+    )
     delivered = client.post(
         f"/api/v1/meals/{booked['meal_id']}/deliver",
         headers=_auth(actors["delivery"]["token"]),
     )
     assert delivered.status_code == 200
     assert delivered.json()["status"] == "delivered"
+    listed = client.get("/api/v1/meals", headers=_auth(actors["delivery"]["token"]))
+    assert listed.json()["meals"][0]["status"] == "delivered"
 
 
 def test_tcs_010_missed_ready_meal(client: TestClient) -> None:
     actors = _actors(client, "010")
     booked = _book(client, actors, hours=-1)
-    client.post(f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"]))
+    client.post(
+        f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"])
+    )
     listed = client.get("/api/v1/meals", headers=_auth(actors["subscriber"]["token"]))
     row = listed.json()["meals"][0]
     assert row["status"] == "ready"
@@ -191,7 +199,9 @@ def test_tcs_023_held_kitchen_mark(client: TestClient) -> None:
 def test_tcs_024_failed_delivery_mark(client: TestClient) -> None:
     actors = _actors(client, "024")
     booked = _book(client, actors)
-    client.post(f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"]))
+    client.post(
+        f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"])
+    )
     failed = client.post(
         f"/api/v1/meals/{booked['meal_id']}/deliver",
         headers={**_auth(actors["delivery"]["token"]), "x-fail-save": "1"},
@@ -204,7 +214,9 @@ def test_tcs_024_failed_delivery_mark(client: TestClient) -> None:
 def test_tcs_025_held_delivery_mark(client: TestClient) -> None:
     actors = _actors(client, "025")
     booked = _book(client, actors)
-    client.post(f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"]))
+    client.post(
+        f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"])
+    )
     held = client.post(
         f"/api/v1/meals/{booked['meal_id']}/deliver",
         headers={**_auth(actors["delivery"]["token"]), "x-hold-seconds": "61"},
@@ -237,7 +249,9 @@ def test_tcs_030_non_kitchen_cannot_mark_ready(client: TestClient) -> None:
 def test_tcs_031_non_delivery_cannot_mark_delivered(client: TestClient) -> None:
     actors = _actors(client, "031")
     booked = _book(client, actors)
-    client.post(f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"]))
+    client.post(
+        f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"])
+    )
     refused = client.post(
         f"/api/v1/meals/{booked['meal_id']}/deliver",
         headers=_auth(actors["subscriber"]["token"]),
@@ -296,7 +310,9 @@ def test_tcs_038_kitchen_reads_meal_and_slot(client: TestClient) -> None:
 def test_tcs_039_subscriber_reads_lifecycle(client: TestClient) -> None:
     actors = _actors(client, "039")
     booked = _book(client, actors)
-    client.post(f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"]))
+    client.post(
+        f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"])
+    )
     listed = client.get("/api/v1/meals", headers=_auth(actors["subscriber"]["token"]))
     assert listed.json()["meals"][0]["status"] == "ready"
 
@@ -327,7 +343,9 @@ def test_tcs_049_ready_holds_delivery_list(client: TestClient) -> None:
 def test_tcs_050_handover_without_delivered_mark(client: TestClient) -> None:
     actors = _actors(client, "050")
     booked = _book(client, actors)
-    client.post(f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"]))
+    client.post(
+        f"/api/v1/meals/{booked['meal_id']}/ready", headers=_auth(actors["kitchen"]["token"])
+    )
     handed = client.post(
         f"/api/v1/meals/{booked['meal_id']}/deliver",
         headers={**_auth(actors["delivery"]["token"]), "x-record-delivered": "0"},
