@@ -90,7 +90,12 @@ def orders(request: Request) -> dict[str, Any]:
     _admin(request)
     _guard(request)
     rows = [
-        {"meal_id": meal["meal_id"], "status": meal["status"], "name": meal["name"], "slot": meal["slot"]}
+        {
+            "meal_id": meal["meal_id"],
+            "status": meal["status"],
+            "name": meal["name"],
+            "slot": meal["slot"],
+        }
         for meal in plans.MEALS.values()
     ]
     return {"orders": rows, "message": None if rows else MSG_09}
@@ -106,6 +111,9 @@ def counts(request: Request) -> dict[str, Any]:
 def list_catalog(request: Request) -> dict[str, Any]:
     _admin(request)
     rows = [item for item in plans.CATALOG.values() if not item.get("removed")]
+    from src.api.v1.meals import unique_catalog
+
+    rows = unique_catalog(rows)
     return {"meals": rows, "message": None if rows else MSG_16}
 
 
@@ -113,6 +121,14 @@ def list_catalog(request: Request) -> dict[str, Any]:
 def create_meal(body: MealBody, request: Request) -> dict[str, Any]:
     _admin(request)
     _guard(request)
+    wanted = (body.name.strip().lower(), body.slot)
+    for existing in plans.CATALOG.values():
+        if existing.get("removed"):
+            continue
+        if (str(existing.get("name", "")).strip().lower(), str(existing.get("slot", ""))) == wanted:
+            raise HTTPException(
+                status_code=409, detail="This meal is already on the menu for that slot."
+            )
     item = {
         "catalog_id": str(uuid.uuid4()),
         "name": body.name,
