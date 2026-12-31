@@ -104,6 +104,7 @@ def test_tcs_008_kitchen_marks_ready(client: TestClient) -> None:
     assert marked.json()["status"] == "ready"
     listed = client.get("/api/v1/meals", headers=_auth(actors["kitchen"]["token"]))
     assert listed.json()["meals"][0]["status"] == "ready"
+    assert listed.json()["message"] is None
 
 
 def test_tcs_009_delivery_marks_delivered(client: TestClient) -> None:

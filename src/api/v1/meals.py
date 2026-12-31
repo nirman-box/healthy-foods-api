@@ -89,6 +89,13 @@ def _public(meal: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+@router.get("/catalog")
+def list_catalog(request: Request) -> dict[str, Any]:
+    _user(request)
+    rows = [item for item in plans.CATALOG.values() if not item.get("removed")]
+    return {"meals": rows}
+
+
 @router.post("/catalog")
 def seed_catalog(body: CatalogBody, request: Request) -> dict[str, Any]:
     """Admin-created meals are owned by the admin task; booking needs a catalog row."""
@@ -134,9 +141,9 @@ def list_meals(request: Request) -> dict[str, Any]:
     elif user["role"] == "delivery":
         rows = [row for row in rows if row["delivery_visible"] or row["status"] == "delivered"]
     message = None
-    if user["role"] == "kitchen" and not any(row["status"] == "booked" for row in rows):
+    if user["role"] == "kitchen" and not rows:
         message = MSG_07
-    if user["role"] == "delivery" and not any(row["delivery_visible"] for row in rows):
+    if user["role"] == "delivery" and not rows:
         message = MSG_08
     return {"meals": rows, "message": message}
 

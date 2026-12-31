@@ -103,6 +103,9 @@ def test_tcs_032_non_admin_cannot_read_orders(client: TestClient) -> None:
     actors = _actors(client, "032")
     refused = client.get("/api/v1/admin/orders", headers=_auth(actors["subscriber"]["token"]))
     assert refused.status_code == 403
+    counts = client.get("/api/v1/admin/counts", headers=_auth(actors["subscriber"]["token"]))
+    assert counts.status_code == 403
+    assert "booked" not in counts.json()
 
 
 def test_tcs_036_first_signup_is_admin(client: TestClient) -> None:
