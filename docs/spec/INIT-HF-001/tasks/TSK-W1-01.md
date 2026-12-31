@@ -18,15 +18,15 @@ model: grok-4.7
 
 ## built
 
-This task built sign-in and plan routes for requirement REQ-01, requirement REQ-02, requirement REQ-34, and requirement REQ-44. A subscriber can sign up, sign in, start a plan, pause it, and set a diet profile.
+This follow-up finishes requirement REQ-43 on the plan routes. A signed-in subscriber can skip a week, and the plan stores and returns that skipped week. Sign-in, start, pause, and diet profile from the first pass stay in place.
 
 ## cases
 
-Each covering case has a test in `tests/unit/api/test_plans_tsk_w1_01.py`. The tests failed before the routes existed.
+Each covering case has a test in `tests/unit/api/test_plans_tsk_w1_01.py`. TCS-043 failed with 404 before the skip route existed. The other cases already passed on the feature branch.
 
 ## deviations
 
-Task-scope: mount the plan router and open the sign-in paths. Files: `src/api/v1/__init__.py`, `src/app.py`.
+None for this follow-up. The first pass recorded a task-scope deviation to mount the plan router and open the sign-in paths.
 
 ## manifest
 
@@ -40,84 +40,88 @@ Task-scope: mount the plan router and open the sign-in paths. Files: `src/api/v1
   "cases": [
     {
       "case": "TCS-001",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_001_start_plan"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_001_start_plan",
+      "failed-first": false,
+      "why": "The first pass already starts a plan and reads it back."
     },
     {
       "case": "TCS-002",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_002_pause_plan"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_002_pause_plan",
+      "failed-first": false,
+      "why": "The first pass already pauses a plan."
     },
     {
       "case": "TCS-013",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_013_plan_read"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_013_plan_read",
+      "failed-first": false,
+      "why": "The first pass already reads the current plan."
     },
     {
       "case": "TCS-017",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_017_plan_change_requires_sign_in"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_017_plan_change_requires_sign_in",
+      "failed-first": false,
+      "why": "The first pass already refuses a plan change without sign-in."
     },
     {
       "case": "TCS-018",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_018_plan_save"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_018_plan_save",
+      "failed-first": false,
+      "why": "The first pass already saves a started plan."
     },
     {
       "case": "TCS-034",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_034_signup_and_signin"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_034_signup_and_signin",
+      "failed-first": false,
+      "why": "The first pass already signs up and signs in."
     },
     {
       "case": "TCS-043",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_043_plan_visible"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_043_skip_week"
     },
     {
       "case": "TCS-044",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_044_diet_profile"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_044_diet_profile",
+      "failed-first": false,
+      "why": "The first pass already saves a diet profile."
     },
     {
       "case": "TCS-045",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_045_plan_after_pause"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_045_plan_after_pause",
+      "failed-first": false,
+      "why": "The first pass already reads a paused plan."
     },
     {
       "case": "TCS-046",
-      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_046_failed_signin"
+      "test": "tests/unit/api/test_plans_tsk_w1_01.py::test_tcs_046_failed_signin",
+      "failed-first": false,
+      "why": "The first pass already refuses a failed sign-in."
     }
   ],
   "files": [
     "src/api/v1/plans.py",
-    "src/api/v1/__init__.py",
-    "src/app.py",
-    "tests/unit/api/test_plans_tsk_w1_01.py"
+    "tests/unit/api/test_plans_tsk_w1_01.py",
+    "docs/spec/INIT-HF-001/tasks/TSK-W1-01.md"
   ],
   "commits": [
-    "684c42d42e9e1b50c3fb617e8ae67af4971b00ac"
+    "c68fd8db239876b74364bdff3d4287ea91a6b32a"
   ],
-  "deviations": [
-    {
-      "q": "Q1",
-      "kind": "task-scope",
-      "decision": "mount the plan router and open the sign-in paths",
-      "answered_by": "owner",
-      "files": [
-        "src/api/v1/__init__.py",
-        "src/app.py"
-      ]
-    }
-  ],
+  "deviations": [],
   "read": [
     "docs/spec/INIT-HF-001/manifest.yaml",
     "docs/spec/INIT-HF-001/test-cases.md",
-    "src/app.py"
+    "src/api/v1/plans.py"
   ],
   "handoff": {
     "stage": "build-task",
     "outcome": "pass",
     "forge": {
-      "title": "TSK-W1-01 plan routes: INIT-HF-001",
+      "title": "TSK-W1-01 skip week route: INIT-HF-001",
       "head_ref": "initiative/INIT-HF-001-TSK-W1-01",
       "base_ref": "feature/INIT-HF-001",
       "body-from": "docs/spec/INIT-HF-001/tasks/TSK-W1-01.md",
       "includable": [
         "docs/spec/INIT-HF-001/tasks/TSK-W1-01.md",
         "src/api/v1/plans.py",
-        "src/api/v1/__init__.py",
-        "src/app.py",
         "tests/unit/api/test_plans_tsk_w1_01.py"
       ]
     }
@@ -127,17 +131,19 @@ Task-scope: mount the plan router and open the sign-in paths. Files: `src/api/v1
       "artifact": "work-manifest",
       "repo": "nirman-box/healthy-foods-api",
       "path": "docs/spec/INIT-HF-001/manifest.yaml",
-      "commit": "73b3e120e2c2f74f80e490d3c14c7154d435e349",
+      "commit": "4f1d38095a5e4a14b4e1f5ce274962dbe8874464",
       "status": "signed"
     },
     {
       "artifact": "test-cases",
       "repo": "nirman-box/healthy-foods-api",
       "path": "docs/spec/INIT-HF-001/test-cases.md",
-      "commit": "73b3e120e2c2f74f80e490d3c14c7154d435e349",
+      "commit": "4f1d38095a5e4a14b4e1f5ce274962dbe8874464",
       "status": "signed"
     }
   ],
-  "callouts": []
+  "callouts": [
+    "Tier 0 defect against REQ-43: authenticated POST /api/v1/plans/current/skip returned 404 because the route was missing. Issue healthy-foods-api#13."
+  ]
 }
 ```
