@@ -24,6 +24,10 @@ TRANSFERS: dict[str, dict[str, Any]] = {}
 class MealBody(BaseModel):
     name: str = Field(min_length=1)
     slot: str = Field(min_length=1)
+    kcal: int | None = Field(default=None, ge=1, le=2000)
+    price: int | None = Field(default=None, ge=1, le=5000)
+    tag: str | None = Field(default=None, max_length=20)
+    image: str | None = Field(default=None, max_length=80)
 
 
 class UserBody(BaseModel):
@@ -109,7 +113,16 @@ def list_catalog(request: Request) -> dict[str, Any]:
 def create_meal(body: MealBody, request: Request) -> dict[str, Any]:
     _admin(request)
     _guard(request)
-    item = {"catalog_id": str(uuid.uuid4()), "name": body.name, "slot": body.slot, "removed": False}
+    item = {
+        "catalog_id": str(uuid.uuid4()),
+        "name": body.name,
+        "slot": body.slot,
+        "kcal": body.kcal,
+        "price": body.price,
+        "tag": body.tag,
+        "image": body.image,
+        "removed": False,
+    }
     plans.CATALOG[item["catalog_id"]] = item
     return item
 
