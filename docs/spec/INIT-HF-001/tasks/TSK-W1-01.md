@@ -99,8 +99,7 @@ None for this follow-up. The first pass recorded a task-scope deviation to mount
   ],
   "files": [
     "src/api/v1/plans.py",
-    "tests/unit/api/test_plans_tsk_w1_01.py",
-    "docs/spec/INIT-HF-001/tasks/TSK-W1-01.md"
+    "tests/unit/api/test_plans_tsk_w1_01.py"
   ],
   "commits": [
     "c68fd8db239876b74364bdff3d4287ea91a6b32a"
@@ -138,7 +137,7 @@ None for this follow-up. The first pass recorded a task-scope deviation to mount
       "artifact": "test-cases",
       "repo": "nirman-box/healthy-foods-api",
       "path": "docs/spec/INIT-HF-001/test-cases.md",
-      "commit": "4f1d38095a5e4a14b4e1f5ce274962dbe8874464",
+      "commit": "f6e2b543c2a32a94a76e1d413589bbb7b79c94c2",
       "status": "signed"
     }
   ],
